@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salinas da Margarida · Atlas da educação</title>
+<style>
+:root{color-scheme:dark;--ink:#f5edda;--muted:#c0c6b5;--gold:#e8c983;--mid:#152c35;--line:#6d735b;--panel:#13232bf5}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#102531;font:14px/1.4 system-ui,sans-serif}
+button,input,select{font:inherit}
+button,select,input{color:inherit;background:#223840;border:1px solid var(--line);border-radius:5px}
+button{cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#39514a;border-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ffdd82;outline-offset:3px}
+a{color:var(--gold)}
+.shell{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;min-height:440px}
+header{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:12px 20px;background:linear-gradient(110deg,#1c3038,#12232b);border-bottom:1px solid #a48c55;z-index:2}
+.territory{display:flex;align-items:center;gap:12px;min-width:0}
+.emblem{flex:none;display:grid;place-items:center;background:#416255;border:1px solid #e1c27d;width:40px;height:45px;clip-path:polygon(50% 0,100% 22%,100% 72%,50% 100%,0 72%,0 22%);color:#f7d992;font-size:23px}
+h1,h2{font-family:Georgia,serif;font-weight:normal;margin:0}
+h1{font-size:clamp(1.12rem,2.4vw,1.95rem);line-height:1}
+.subtitle{margin:4px 0 0;color:var(--muted);font-size:.72rem;letter-spacing:.08em}
+.stats{display:flex;gap:14px;margin-left:auto;white-space:nowrap;color:var(--muted)}
+.stats strong{color:var(--gold);font-variant-numeric:tabular-nums}
+.header-actions{display:flex;gap:8px}
+.header-actions button,.map-actions button,.close{padding:6px 10px}
+#stage{position:relative;overflow:hidden;isolation:isolate;background:#183348}
+#terrain,#markers{position:absolute;inset:0;width:100%;height:100%}
+#terrain{touch-action:none;cursor:grab}
+#terrain.dragging{cursor:grabbing}
+#terrain:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#markers{pointer-events:none;overflow:hidden}
+.marker{position:absolute;display:flex;align-items:center;gap:6px;transform:translate(-50%,-50%);pointer-events:auto;border:1px solid #e9d4a3;background:var(--marker,#235247);border-radius:18px;color:#fffbe8;box-shadow:0 2px 6px #071720a0;font-weight:750;font-size:.68rem;line-height:1;min-width:25px;min-height:25px;justify-content:center;padding:4px}
+.marker.approximate{border-style:dashed;border-width:2px}
+.marker.cluster{background:#24545c;color:#fff4c4;padding:6px;z-index:1;border-radius:6px}
+.marker[aria-pressed=true]{z-index:2;background:#edcc83;color:#192826;border-color:#fff5ce;box-shadow:0 0 0 3px #161e24a0}
+.marker-label{display:none;white-space:nowrap;max-width:138px;overflow:hidden;text-overflow:ellipsis}
+.marker.featured{padding:5px 8px;border-radius:4px}
+.marker.featured .marker-label{display:inline;font:600 .77rem Georgia,serif}
+.marker-unit{display:none}
+.marker-facilities{display:none}
+.marker.resources .marker-facilities{display:inline-flex;gap:3px;align-items:center;padding-left:5px;border-left:1px solid #fff5dc80}
+.marker-facility{display:inline-grid;place-items:center;background:#132c35;color:#ffedb7;border-radius:3px;width:16px;height:16px;font:700 .7rem system-ui}
+#resource-key{display:flex;gap:5px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.72rem}
+.marker.featured .marker-unit{display:inline;font-weight:500}
+.legend-title{color:var(--ink);font-weight:650}
+.marker .score{color:#fff4c8;font-variant-numeric:tabular-nums}
+.marker[aria-pressed=true] .score{color:#35280d}
+.map-actions{position:absolute;right:14px;bottom:14px;display:flex;gap:5px;background:#142831d9;border:1px solid var(--line);border-radius:7px;padding:5px}
+.map-actions button{min-width:34px}
+.map-note{position:absolute;top:12px;left:12px;padding:4px 8px;background:#152934e8;color:#e6dfc9;border-radius:4px;font-size:.75rem;pointer-events:none}
+.map-drawer{position:absolute;right:14px;top:14px;max-height:calc(100% - 75px);width:min(355px,calc(100% - 28px));overflow:auto;padding:14px 16px;background:var(--panel);border:1px solid #baa46f;border-radius:9px;box-shadow:0 10px 30px #06131885;z-index:3}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.drawer-head h2{color:var(--gold);font-size:1.2rem}
+#directory-list,#group-list{display:grid;gap:5px;margin-top:9px}
+#directory-list button,#group-list button{padding:7px 9px;text-align:left}
+#search,#network,#layer{padding:7px 8px;min-width:0;max-width:100%}
+#search{width:100%;margin-bottom:7px}
+#count,#detail .meta{color:var(--muted);font-size:.81rem;margin:4px 0 9px}
+#detail h2{font-size:1.38rem;line-height:1.12;margin-bottom:5px;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:8px 0}
+dt,dd{margin:0;padding:5px 0;border-bottom:1px solid #405557}
+dd{text-align:right;padding-left:10px;font-variant-numeric:tabular-nums}
+#overview{position:absolute;left:12px;bottom:13px;background:#142831e8;border:1px solid #838265;border-radius:8px}
+#mini{display:block;width:134px;height:104px;cursor:crosshair}
+footer{display:flex;gap:8px 18px;align-items:center;padding:8px 18px;border-top:1px solid #968050;background:#162b34;z-index:2}
+.map-credit{margin-left:auto;color:var(--muted);font-size:.68rem;white-space:nowrap}
+.layer-control{display:flex;align-items:center;gap:8px;color:var(--gold);white-space:nowrap}
+#legend{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--muted);font-size:.72rem}
+.swatch{display:inline-block;width:.68em;height:.68em;margin-right:4px;background:var(--swatch);border:1px solid #d0c4a18a;border-radius:2px}
+dialog{background:#172e37;color:var(--ink);border:1px solid #aa986d;border-radius:8px;max-width:min(92vw,580px);padding:20px}
+dialog::backdrop{background:#0a161bc5}
+@media(max-width:690px){header{padding:8px 10px;gap:6px}.emblem{display:none}.stats{display:none}.header-actions{gap:4px}.header-actions button{padding:6px}.subtitle{letter-spacing:0}.map-drawer{right:8px;top:42px;width:min(355px,calc(100% - 16px));max-height:calc(100% - 100px)}#overview{display:none}footer{padding:7px 9px;align-items:flex-start;flex-direction:column;gap:5px}.map-actions{right:8px;bottom:8px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header>
+  <div class="territory"><span class="emblem" aria-hidden="true">✦</span><div><h1>Salinas da Margarida</h1><p class="subtitle">BAHIA · EDUCAÇÃO BÁSICA · 2025</p></div></div>
+  <div class="stats" id="stats"></div>
+  <div class="header-actions"><button id="browse" type="button" aria-expanded="false" aria-controls="directory">Escolas</button><button id="sources-button" type="button">Fontes</button></div>
+</header>
+<section id="stage" aria-label="Mapa da educação de Salinas da Margarida">
+  <canvas id="terrain" tabindex="0" aria-label="Território municipal em grade hexagonal. Use as setas para mover o mapa." role="img"></canvas>
+  <div id="markers" aria-label="Escolas no mapa"></div>
+  <div id="map-note" class="map-note"></div>
+  <aside id="directory" class="map-drawer" aria-label="Busca de escolas" hidden>
+    <div class="drawer-head"><h2>Escolas de Salinas da Margarida</h2><button class="close" id="close-directory" type="button">Fechar</button></div>
+    <input id="search" type="search" placeholder="Nome ou código Inep" aria-label="Nome ou código Inep" autocomplete="off">
+    <select id="network" aria-label="Rede de ensino"><option value="">Todas as redes</option></select>
+    <p id="count" role="status"></p><div id="directory-list"></div>
+  </aside>
+  <aside id="school" class="map-drawer" aria-label="Ficha da escola" hidden>
+    <div class="drawer-head"><span>Ficha da escola</span><button class="close" id="close-school" type="button">Fechar</button></div>
+    <div id="detail" aria-live="polite"></div>
+  </aside>
+  <aside id="group" class="map-drawer" aria-label="Escolas próximas" hidden><div class="drawer-head"><h2>Escolas próximas</h2><button class="close" id="close-group" type="button">Fechar</button></div><div id="group-list"></div></aside>
+  <div id="overview"><canvas id="mini" role="img" aria-label="Minimapa do município"></canvas></div>
+  <div class="map-actions" aria-label="Controles do mapa">
+    <button id="zoom-out" type="button" aria-label="Afastar">−</button>
+    <button id="zoom-in" type="button" aria-label="Aproximar">+</button>
+    <button id="reset" type="button" title="Centralizar em Salinas da Margarida">Salinas</button>
+    <button id="region" type="button" title="Ver Baía de Todos-os-Santos e municípios próximos">Região</button>
+  </div>
+</section>
+<footer>
+  <label class="layer-control">Camada <select id="layer"><option value="enrollment">Matrículas</option><option value="initial">Ideb · anos iniciais</option><option value="final">Ideb · anos finais</option><option value="secondary">Ideb · ensino médio</option></select></label>
+  <div id="legend" aria-label="Faixas da camada selecionada"></div><div id="resource-key" aria-label="Ícones de infraestrutura escolar" hidden></div><a class="map-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
+</footer>
+</main>
+<dialog id="sources">
+  <h2>Fontes e leitura do mapa</h2>
+  <p>Os limites municipais são do IBGE. A costa e as vias vêm do OpenStreetMap. Os nomes das localidades vêm do IBGE e do OpenStreetMap. As cores do terreno são ilustrativas. Use a roda do mouse ou os botões para dar zoom e arraste para mover o mapa.</p>
+  <p>Os pontos escolares vêm de registros identificados no CNEFE 2022 e no OpenStreetMap. O contorno tracejado marca localização provável por endereço. Escolas sem ponto confirmado estão na busca. Ao afastar o mapa, marcadores próximos são agrupados.</p>
+  <p><a href="https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/">Cadastro de endereços do IBGE</a> · <a href="https://www.openstreetmap.org/copyright">© colaboradores do OpenStreetMap · ODbL</a> · <a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/estrutura-territorial/27385-localidades">Localidades do Brasil · IBGE</a></p>
+  <p>Ao aproximar, os marcadores mostram biblioteca, internet e quadra quando a escola declarou esses recursos ao Censo Escolar. Confira a situação completa na ficha.</p>
+  <p>As matrículas, a infraestrutura e as notas são de 2025. As contagens por etapa ou modalidade podem se sobrepor.</p>
+  <p><a href="https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-escolar">Censo Escolar</a> · <a href="https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados/2005-2025">Ideb por escola</a> · <a href="https://www.ibge.gov.br/cidades-e-estados/ba/salinas-da-margarida.html">IBGE</a></p>
+  <p>Os indicadores do QEdu seguem indisponíveis nesta edição. <a href="https://qedu.org.br/municipio/2927309-salinas-da-margarida">Salinas da Margarida no QEdu</a></p>
+  <form method="dialog"><button class="close">Fechar</button></form>
+</dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const data = JSON.parse(document.getElementById('data').textContent)
+const byId = id => document.getElementById(id)
+const {schools} = data
+const stage = byId('stage')
+const canvas = byId('terrain')
+const context = canvas.getContext('2d')
+const mini = byId('mini')
+const layer = byId('layer')
+const search = byId('search')
+const network = byId('network')
+const directory = byId('directory')
+const schoolPanel = byId('school')
+const groupPanel = byId('group')
+const resourceKey = byId('resource-key')
+const facilityIcons = [['Biblioteca', '▤'], ['Internet', '◎'], ['Quadra de esportes', '▣']]
+const integer = new Intl.NumberFormat('pt-BR')
+const decimal = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})
+const markers = new Map()
+const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const grades = [['initial', 'Ideb · anos iniciais'], ['final', 'Ideb · anos finais'], ['secondary', 'Ideb · ensino médio']]
+const colors = ['#386e61', '#517045', '#846b30', '#994b35']
+const missingColor = '#525160'
+const noData = 'Sem nota publicada'
+let visible = schools
+let selected = null
+let pending = 0
+let dimensions = {width: 1, height: 1}
+let pointer
+let camera
+let regionalView = false
+
+function element(tag, value) {
+  const node = document.createElement(tag)
+  if (value !== undefined) node.textContent = value
+  return node
+}
+
+function metricValue(value, metric) {
+  if (value == null) return metric === 'enrollment' ? 'Sem dado informado' : noData
+  return (metric === 'enrollment' ? integer : decimal).format(value)
+}
+
+function bands(metric) {
+  return metric === 'enrollment'
+    ? [[50, '0–49'], [150, '50–149'], [400, '150–399'], [Infinity, '400 ou mais']]
+    : [[4, 'Abaixo de 4'], [5, '4 a 4,9'], [6, '5 a 5,9'], [Infinity, '6 ou mais']]
+}
+
+function renderDetail(school) {
+  const panel = byId('detail')
+  const title = element('h2', school.name)
+  const meta = element('p', [school.network, 'Zona ' + school.zone.toLowerCase(), 'Inep ' + school.id].join(' · '))
+  meta.className = 'meta'
+  const table = element('dl')
+  const fields = [
+    ['Matrículas em 2025', metricValue(school.enrollment, 'enrollment')],
+    ...Object.entries(school.stages).map(([label, value]) => [label, integer.format(value)]),
+    ...grades.map(([key, label]) => [label, metricValue(school[key], key)]),
+    ...Object.entries(school.facilities).map(([label, value]) => [label, value ?? 'Sem dado informado'])
+  ]
+  for (const [label, value] of fields) table.append(element('dt', label), element('dd', value))
+  const qedu = element('a', 'Consultar escola no QEdu')
+  const slug = normalize(school.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  qedu.href = 'https://qedu.org.br/escola/' + school.id + '-' + slug
+  const info = data.locations[school.id]
+  const status = info?.status === 'named' ? 'Registro geográfico identificado'
+    : info?.status === 'approximate' ? 'Localização provável por endereço' : 'Posição pendente de verificação'
+  const location = element('p', status)
+  if (info?.url) {
+    const source = element('a', info.source)
+    source.href = info.url
+    location.append(document.createTextNode(' · '), source)
+  }
+  if (info?.note) location.append(document.createElement('br'), document.createTextNode(info.note))
+  if (info?.reviewUrl) {
+    const documentation = element('a', 'Documento sobre a localização')
+    documentation.href = info.reviewUrl
+    location.append(document.createTextNode(' '), documentation)
+  }
+  if (info?.address) {
+    const address = element('a', info.address)
+    address.href = info.addressUrl
+    panel.replaceChildren(title, meta, location, address, table, qedu)
+  } else {
+    panel.replaceChildren(title, meta, location, table, qedu)
+  }
+}
+
+const geocoordinates = data.rings.flat()
+const west = Math.min(...geocoordinates.map(point => point[0]))
+const north = Math.max(...geocoordinates.map(point => point[1]))
+const south = Math.min(...geocoordinates.map(point => point[1]))
+const geoScale = 100 / (north - south)
+const longitudeScale = geoScale * Math.cos((north + south) * Math.PI / 360)
+const geographicPoint = ([lon, lat]) => [(lon - west) * longitudeScale, (north - lat) * geoScale]
+const projectRings = rings => rings.map(ring => ring.map(geographicPoint))
+const rings = projectRings(data.rings)
+const roads = (data.roads ?? []).map(([priority, coordinates]) => {
+  const points = coordinates.map(geographicPoint)
+  const xs = points.map(([x]) => x)
+  const ys = points.map(([, y]) => y)
+  return {priority, points, left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys)}
+})
+const places = (data.places ?? []).map(([name, coordinates]) => [name, geographicPoint(coordinates)])
+const regionRings = Object.values(data.region).flatMap(geometry =>
+  geometry.type === 'MultiPolygon' ? geometry.coordinates.flatMap(projectRings) : projectRings(geometry.coordinates))
+const landParts = data.land.map(rings => {
+  const projected = projectRings(rings)
+  const xs = projected[0].map(point => point[0])
+  const ys = projected[0].map(point => point[1])
+  return {rings: projected, left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys)}
+})
+const regionLeft = geographicPoint([-38.962, -12.74])[0]
+const regionRight = geographicPoint([-38.578, -12.74])[0]
+const regionTop = geographicPoint([-38.962, -12.75])[1]
+const regionBottom = geographicPoint([-38.962, -13.005])[1]
+const regionCenter = [(regionLeft + regionRight) / 2, (regionTop + regionBottom) / 2]
+const coverageNW = geographicPoint([-38.97, -12.73])
+const coverageSE = geographicPoint([-38.57, -13.02])
+const mapLabels = [
+  ['Baía de Todos-os-Santos', [-38.673, -12.807]], ['Maragogipe', [-38.906, -12.855]],
+  ['Saubara', [-38.767, -12.776]], ['Itaparica', [-38.681, -12.904]],
+  ['Vera Cruz', [-38.642, -12.979]], ['Jaguaripe', [-38.847, -12.977]]
+]
+const worldWidth = Math.max(...rings.flat().map(point => point[0]))
+const hex = 1.9
+const columns = Math.sqrt(3) * hex
+const rows = 1.5 * hex
+const corners = Array.from({length: 6}, (_, i) => {
+  const angle = (i * 60 + 30) * Math.PI / 180
+  return [Math.cos(angle), Math.sin(angle)]
+})
+
+function contains(x, y, polygons = rings) {
+  let inside = false
+  for (const ring of polygons) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [a, b] = ring[i], [c, d] = ring[j]
+      if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) inside = !inside
+    }
+  }
+  return inside
+}
+
+function tileCenter(col, row) {
+  return [(col + (row & 1) * .5) * columns, row * rows]
+}
+
+function hash(x, y) {
+  const value = Math.sin(x * 31.417 + y * 17.831) * 43578.5453
+  return value - Math.floor(value)
+}
+
+function noise(x, y) {
+  const a = Math.floor(x), b = Math.floor(y)
+  const u = x - a, v = y - b
+  const top = hash(a, b) * (1 - u) + hash(a + 1, b) * u
+  const bottom = hash(a, b + 1) * (1 - u) + hash(a + 1, b + 1) * u
+  return top * (1 - v) + bottom * v
+}
+
+function landAt(x, y) {
+  return landParts.some(part => x >= part.left && x <= part.right && y >= part.top && y <= part.bottom &&
+    contains(x, y, part.rings))
+}
+
+function tileColor(x, y, variation, onLand) {
+  if (!onLand) {
+    const shore = [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([dx, dy]) => landAt(x + dx, y + dy))
+    return shore ? `hsl(187 36% ${32 + variation * 7}%)` : `hsl(207 43% ${20 + variation * 4}%)`
+  }
+  const cover = noise(x / 15, y / 16)
+  if (!contains(x, y)) return `hsl(${65 + cover * 33} 18% ${34 + variation * 8}%)`
+  if (cover < .47) return `hsl(${73 + cover * 44} 28% ${31 + variation * 9}%)`
+  if (cover < .66) return `hsl(${59 + cover * 24} 32% ${42 + variation * 9}%)`
+  return `hsl(41 29% ${49 + variation * 11}%)`
+}
+
+const locations = new Map(schools.filter(school => data.locations[school.id]?.coordinate).map(school => {
+  const [x, y] = geographicPoint(data.locations[school.id].coordinate)
+  return [school.id, {x, y}]
+}))
+const terrainCache = new Map()
+const clusters = byId('markers')
+let clusterButtons = []
+let lastCluster
+const byEnrollment = schools.filter(school => locations.has(school.id))
+  .sort((a, b) => (b.enrollment ?? 0) - (a.enrollment ?? 0))
+  .map(school => school.id)
+let hoveredSchool
+
+function project(x, y) {
+  return [(x - camera.x) * camera.scale + dimensions.width / 2, (y - camera.y) * camera.scale + dimensions.height / 2]
+}
+
+function unproject(x, y) {
+  return [(x - dimensions.width / 2) / camera.scale + camera.x, (y - dimensions.height / 2) / camera.scale + camera.y]
+}
+
+function initialScale() {
+  return Math.min(dimensions.width / (worldWidth + 16), dimensions.height / 115)
+}
+
+function setZoom(factor, x = dimensions.width / 2, y = dimensions.height / 2) {
+  if (!camera) return
+  const [targetX, targetY] = unproject(x, y)
+  const base = regionScale()
+  camera.scale = Math.max(base * .85, Math.min(initialScale() * 45, camera.scale * factor))
+  camera.x = targetX - (x - dimensions.width / 2) / camera.scale
+  camera.y = targetY - (y - dimensions.height / 2) / camera.scale
+  requestDraw()
+}
+
+function regionScale() {
+  return Math.min(dimensions.width / (regionRight - regionLeft + 8), dimensions.height / (regionBottom - regionTop + 8))
+}
+
+function resetRegion() {
+  regionalView = true
+  renderMapNote()
+  camera = {x: regionCenter[0], y: regionCenter[1], scale: regionScale()}
+  requestDraw()
+}
+
+function resetMap() {
+  regionalView = false
+  renderMapNote()
+  camera = {x: worldWidth / 2, y: 50, scale: initialScale()}
+  requestDraw()
+}
+
+function fitCanvas(node, width, height) {
+  const ratio = Math.min(devicePixelRatio || 1, 2)
+  node.width = Math.round(width * ratio)
+  node.height = Math.round(height * ratio)
+  node.getContext('2d').setTransform(ratio, 0, 0, ratio, 0, 0)
+}
+
+function pathOutline(ctx, projection, pathRings = rings) {
+  ctx.beginPath()
+  for (const ring of pathRings) {
+    ring.forEach(([x, y], i) => {
+      const [a, b] = projection(x, y)
+      if (i === 0) ctx.moveTo(a, b)
+      else ctx.lineTo(a, b)
+    })
+    ctx.closePath()
+  }
+}
+
+function drawTile(x, y, color) {
+  const [px, py] = project(x, y)
+  const radius = hex * camera.scale + .4
+  context.beginPath()
+  for (const [i, [dx, dy]] of corners.entries()) {
+    if (i === 0) context.moveTo(px + dx * radius, py + dy * radius)
+    else context.lineTo(px + dx * radius, py + dy * radius)
+  }
+  context.closePath()
+  context.fillStyle = color
+  context.fill()
+  context.strokeStyle = '#121b2134'
+  context.lineWidth = .8
+  context.stroke()
+}
+
+function drawMinimap() {
+  const {width, height} = mini.getBoundingClientRect()
+  if (!width || !height) return
+  const ctx = mini.getContext('2d')
+  const scale = Math.min((width - 8) / (regionRight - regionLeft), (height - 8) / (regionBottom - regionTop))
+  const projection = (x, y) => [(x - regionCenter[0]) * scale + width / 2, (y - regionCenter[1]) * scale + height / 2]
+  ctx.clearRect(0, 0, width, height)
+  for (const part of landParts) {
+    pathOutline(ctx, projection, part.rings)
+    ctx.fillStyle = '#466453'
+    ctx.fill('evenodd')
+  }
+  pathOutline(ctx, projection)
+  ctx.fillStyle = '#84954f'
+  ctx.fill()
+  ctx.strokeStyle = '#ecd69b'
+  ctx.stroke()
+  const [x, y] = projection(...unproject(0, 0))
+  const [east, south] = projection(...unproject(dimensions.width, dimensions.height))
+  ctx.strokeStyle = '#efe8d0b0'
+  ctx.strokeRect(x, y, east - x, south - y)
+}
+
+function drawRoads(left, top, right, bottom, zoom) {
+  for (const priority of zoom >= 1.7 ? [1, 0] : [0]) {
+    context.beginPath()
+    for (const road of roads) {
+      if (road.priority !== priority || road.right < left || road.left > right || road.bottom < top || road.top > bottom) continue
+      for (const [i, [x, y]] of road.points.entries()) {
+        const [px, py] = project(x, y)
+        if (i === 0) context.moveTo(px, py)
+        else context.lineTo(px, py)
+      }
+    }
+    context.lineCap = 'round'
+    context.lineJoin = 'round'
+    context.strokeStyle = priority === 0 ? '#273129' : '#485048'
+    context.lineWidth = priority === 0 ? 3 : 2
+    context.stroke()
+    context.strokeStyle = priority === 0 ? '#dfbc79' : '#d0c4a3'
+    context.lineWidth = priority === 0 ? 1.45 : .8
+    context.stroke()
+  }
+}
+
+function drawPlaces(width, height, zoom) {
+  if ((regionalView && zoom < 1) || zoom >= 12) return
+  const used = []
+  context.font = `italic ${zoom >= 2 ? 14 : 12}px Georgia, serif`
+  context.textAlign = 'center'
+  context.lineWidth = 3
+  context.strokeStyle = '#162527'
+  context.fillStyle = '#fff3cc'
+  for (const [name, point] of places) {
+    const [x, y] = project(...point)
+    if (x < 0 || y < 0 || x > width || y > height) continue
+    const margin = context.measureText(name).width / 2 + 5
+    if (used.some(box => Math.abs(y - box.y) < 16 && Math.abs(x - box.x) < margin + box.margin)) continue
+    used.push({x, y, margin})
+    context.strokeText(name, x, y - 9)
+    context.fillText(name, x, y - 9)
+  }
+}
+
+function drawMap() {
+  pending = 0
+  const {width, height} = dimensions
+  context.fillStyle = '#111f29'
+  context.fillRect(0, 0, width, height)
+  const [coverLeft, coverTop] = project(...coverageNW)
+  const [coverRight, coverBottom] = project(...coverageSE)
+  context.save()
+  context.beginPath()
+  context.rect(coverLeft, coverTop, coverRight - coverLeft, coverBottom - coverTop)
+  context.clip()
+  const [left, top] = unproject(Math.max(0, coverLeft), Math.max(0, coverTop))
+  const [right, bottom] = unproject(Math.min(width, coverRight), Math.min(height, coverBottom))
+  for (let r = Math.floor(top / rows) - 1; r <= bottom / rows + 1; r++) {
+    for (let c = Math.floor(left / columns) - 2; c <= right / columns + 1; c++) {
+      const [x, y] = tileCenter(c, r)
+      const key = c + '/' + r
+      let tile = terrainCache.get(key)
+      if (!tile) {
+        const onLand = landAt(x, y)
+        const variation = hash(c, r)
+        tile = {onLand, variation, color: tileColor(x, y, variation, onLand)}
+        if (terrainCache.size < 25000) terrainCache.set(key, tile)
+      }
+      const {onLand, variation, color} = tile
+      drawTile(x, y, color)
+      if (!onLand && variation > .97) {
+        const [px, py] = project(x, y)
+        const wave = hex * camera.scale * .35
+        context.beginPath()
+        context.moveTo(px - wave, py + wave / 3)
+        context.quadraticCurveTo(px, py - wave / 2, px + wave, py + wave / 3)
+        context.strokeStyle = '#b3d3d52a'
+        context.lineWidth = 1
+        context.stroke()
+      }
+    }
+  }
+  if (regionalView) {
+    pathOutline(context, project, regionRings)
+    context.strokeStyle = '#d3c09662'
+    context.lineWidth = 1
+    context.stroke()
+  }
+  pathOutline(context, project)
+  context.strokeStyle = '#f6d984'
+  context.lineWidth = 1.5
+  context.stroke()
+  const shade = context.createRadialGradient(width * .5, height * .48, height * .28, width * .5, height * .48, Math.max(width, height) * .67)
+  shade.addColorStop(0, '#0b151b00')
+  shade.addColorStop(1, '#0b151b9c')
+  context.fillStyle = shade
+  context.fillRect(0, 0, width, height)
+  if (regionalView && camera.scale <= initialScale() * 1.4) {
+    context.font = `italic ${width > 620 ? 15 : 11}px Georgia, serif`
+    context.textAlign = 'center'
+    context.strokeStyle = '#0e252f'
+    context.lineWidth = 3
+    context.fillStyle = '#f0e6c4'
+    for (const [label, coordinate] of mapLabels) {
+      const [x, y] = project(...geographicPoint(coordinate))
+      context.strokeText(label, x, y)
+      context.fillText(label, x, y)
+    }
+  }
+  const zoom = camera.scale / initialScale()
+  drawRoads(left, top, right, bottom, zoom)
+  drawPlaces(width, height, zoom)
+  context.restore()
+  layoutMarkers()
+  drawMinimap()
+}
+
+function layoutMarkers() {
+  const {width, height} = dimensions
+  for (const button of clusterButtons) button.remove()
+  clusterButtons = []
+  const active = []
+  const visibleIds = new Set(visible.map(school => school.id))
+  for (const [id, button] of markers) {
+    const {x, y} = locations.get(id)
+    const [px, py] = project(x, y)
+    button.style.left = px + 'px'
+    button.style.top = py + 'px'
+    button.classList.remove('featured', 'resources')
+    button.hidden = !visibleIds.has(id)
+    const onScreen = !button.hidden && px >= 0 && px <= width && py >= 0 && py <= height
+    button.tabIndex = onScreen ? 0 : -1
+    if (onScreen && id !== selected) active.push({id, button, px, py})
+  }
+  while (active.length) {
+    const first = active.shift()
+    const group = [first]
+    for (let i = active.length - 1; i >= 0; i--) {
+      if (Math.hypot(first.px - active[i].px, first.py - active[i].py) < 31) group.push(...active.splice(i, 1))
+    }
+    if (group.length < 2) continue
+    for (const item of group) {
+      item.button.hidden = true
+      item.button.tabIndex = -1
+    }
+    const cluster = element('button', group.length + ' escolas')
+    cluster.type = 'button'
+    cluster.className = 'marker cluster'
+    cluster.style.left = group.reduce((sum, item) => sum + item.px, 0) / group.length + 'px'
+    cluster.style.top = group.reduce((sum, item) => sum + item.py, 0) / group.length + 'px'
+    cluster.setAttribute('aria-label', group.length + ' escolas próximas de Salinas da Margarida')
+    cluster.onclick = () => showGroup(group.map(item => item.id), cluster)
+    clusters.append(cluster)
+    clusterButtons.push(cluster)
+  }
+  placeFlags()
+}
+
+function showGroup(ids, button) {
+  lastCluster = button
+  toggleDirectory(false)
+  schoolPanel.hidden = true
+  const list = byId('group-list')
+  list.replaceChildren()
+  const choices = new Set(ids)
+  for (const school of schools.filter(school => choices.has(school.id))) {
+    const entry = element('button', school.name)
+    entry.type = 'button'
+    entry.onclick = () => selectSchool(school, true)
+    list.append(entry)
+  }
+  groupPanel.hidden = false
+  byId('close-group').focus()
+}
+
+function placeFlags() {
+  const onScreen = [...markers].filter(([, button]) => button.tabIndex === 0)
+  const boxes = new Map(onScreen.map(([id, button]) => [id, button.getBoundingClientRect()]))
+  for (const button of clusterButtons) boxes.set(button, button.getBoundingClientRect())
+  const frame = stage.getBoundingClientRect()
+  const zoom = camera.scale / initialScale()
+  const limit = zoom >= 3 ? onScreen.length : Math.max(2, Math.floor(dimensions.width / 170))
+  const candidates = new Set([selected, hoveredSchool, document.activeElement?.dataset.school, ...byEnrollment])
+  let labels = 0
+  for (const id of candidates) {
+    if (!boxes.has(id)) continue
+    const preferred = id === selected || id === hoveredSchool || id === document.activeElement?.dataset.school
+    if (!preferred && labels >= limit) continue
+    const button = markers.get(id)
+    button.classList.add('featured')
+    const fits = box => box.left >= frame.left + 4 && box.right <= frame.right - 4
+    const intersects = box => [...boxes].some(([other, space]) => other !== id &&
+      box.left < space.right + 4 && box.right > space.left - 4 &&
+      box.top < space.bottom + 4 && box.bottom > space.top - 4)
+    if (zoom >= 3 && button.querySelector('.marker-facility')) {
+      button.classList.add('resources')
+      const expanded = button.getBoundingClientRect()
+      if (!fits(expanded) || (intersects(expanded) && id !== selected)) button.classList.remove('resources')
+    }
+    const box = button.getBoundingClientRect()
+    if (!fits(box) || (intersects(box) && id !== selected)) {
+      button.classList.remove('featured', 'resources')
+    } else {
+      boxes.set(id, box)
+      labels++
+    }
+  }
+  resourceKey.hidden = zoom < 3
+}
+
+function requestDraw() {
+  if (camera && !pending) pending = requestAnimationFrame(drawMap)
+}
+
+function toggleDirectory(open) {
+  directory.hidden = !open
+  byId('browse').setAttribute('aria-expanded', String(open))
+  if (open) {
+    schoolPanel.hidden = true
+    groupPanel.hidden = true
+    search.focus()
+  }
+}
+
+function selectSchool(school, center = false) {
+  selected = school.id
+  toggleDirectory(false)
+  groupPanel.hidden = true
+  renderDetail(school)
+  schoolPanel.hidden = false
+  updateMarkers()
+  if (center && locations.has(school.id) && camera) {
+    const {x, y} = locations.get(school.id)
+    camera.x = x
+    camera.y = y
+    camera.scale = Math.max(camera.scale, initialScale() * 14)
+    requestDraw()
+  }
+  byId('close-school').focus()
+}
+
+function shortName(name) {
+  return name.toLowerCase().replace(/^(centro educacional|colégio estadual de tempo integral|colegio estadual de tempo integral|escola municipal|creche municipal|escola|creche) /, '')
+    .replace(/\b\w/g, part => part.toUpperCase())
+}
+
+function updateMarkers() {
+  const ids = new Set(visible.map(school => school.id))
+  const metric = layer.value
+  const ranges = bands(metric)
+  for (const school of schools) {
+    const button = markers.get(school.id)
+    if (!button) continue
+    const value = school[metric]
+    const label = metricValue(value, metric)
+    button.hidden = !ids.has(school.id)
+    button.setAttribute('aria-pressed', String(selected === school.id))
+    const confirmed = facilityIcons.filter(([facility]) => school.facilities[facility] === 'Sim').map(([name]) => name)
+    button.setAttribute('aria-label', [school.name, label, ...confirmed].join(' · '))
+    button.title = school.name + ' · ' + label
+    button.style.setProperty('--marker', value == null ? missingColor : colors[ranges.findIndex(([limit]) => value < limit)])
+    button.querySelector('.score-value').textContent = value == null ? '—' : label
+    button.querySelector('.marker-unit').textContent = value == null ? '' : metric === 'enrollment' ? ' matr.' : ' Ideb'
+  }
+  requestDraw()
+}
+
+function renderDirectory() {
+  const query = normalize(search.value.trim())
+  visible = schools.filter(school =>
+    (!network.value || school.network === network.value) &&
+    normalize(school.name + ' ' + school.id).includes(query))
+  byId('count').textContent = visible.length ? visible.length + ' de ' + schools.length + ' escolas de Salinas' : 'Nenhuma escola encontrada'
+  const list = byId('directory-list')
+  list.replaceChildren()
+  for (const school of visible) {
+    const status = data.locations[school.id]?.status
+    const suffix = status === 'approximate' ? ' · posição provável' : status === 'named' ? '' : ' · sem ponto'
+    const button = element('button', school.name + suffix)
+    button.type = 'button'
+    button.onclick = () => selectSchool(school, true)
+    list.append(button)
+  }
+  updateMarkers()
+}
+
+function renderLegend() {
+  const metric = layer.value
+  const items = bands(metric).map(([, label], i) => [label, colors[i]])
+  if (schools.some(school => locations.has(school.id) && school[metric] == null)) items.push([metricValue(null, metric), missingColor])
+  const legend = byId('legend')
+  const unit = element('strong', metric === 'enrollment' ? 'Matrículas por escola · 2025' : 'Ideb por escola · 2025')
+  unit.className = 'legend-title'
+  legend.replaceChildren(unit)
+  for (const [label, color] of items) {
+    const item = element('span')
+    const swatch = element('i')
+    swatch.className = 'swatch'
+    swatch.style.setProperty('--swatch', color)
+    item.append(swatch, document.createTextNode(label))
+    legend.append(item)
+  }
+}
+
+for (const school of schools) {
+  if (!locations.has(school.id)) continue
+  const marker = element('button')
+  marker.type = 'button'
+  marker.className = data.locations[school.id].status === 'approximate' ? 'marker approximate' : 'marker'
+  marker.dataset.school = school.id
+  const score = element('span')
+  score.className = 'score'
+  const value = element('span')
+  value.className = 'score-value'
+  const unit = element('span')
+  unit.className = 'marker-unit'
+  score.append(value, unit)
+  const label = element('span', shortName(school.name))
+  label.className = 'marker-label'
+  const resources = element('span')
+  resources.className = 'marker-facilities'
+  for (const [facility, symbol] of facilityIcons) {
+    if (school.facilities[facility] !== 'Sim') continue
+    const icon = element('span', symbol)
+    icon.className = 'marker-facility'
+    icon.title = facility
+    resources.append(icon)
+  }
+  marker.append(score, label, resources)
+  marker.onclick = () => selectSchool(school)
+  marker.onpointerenter = () => { hoveredSchool = school.id; requestDraw() }
+  marker.onpointerleave = () => { if (hoveredSchool === school.id) hoveredSchool = null; requestDraw() }
+  marker.onfocus = requestDraw
+  marker.onblur = requestDraw
+  markers.set(school.id, marker)
+  clusters.append(marker)
+}
+for (const name of [...new Set(schools.map(school => school.network))].sort()) {
+  network.append(element('option', name))
+}
+function renderMapNote() {
+  byId('map-note').textContent = regionalView
+    ? 'Só escolas de Salinas da Margarida'
+    : locations.size + ' no mapa · ' + (schools.length - locations.size) + ' ainda sem ponto'
+}
+byId('browse').textContent = schools.length + ' escolas'
+for (const [name, symbol] of facilityIcons) {
+  const icon = element('span', symbol)
+  icon.className = 'marker-facility'
+  icon.setAttribute('aria-hidden', 'true')
+  resourceKey.append(icon, element('span', name))
+}
+const stats = byId('stats')
+for (const [value, label] of [[schools.length, ' escolas'], [schools.reduce((total, school) => total + (school.enrollment ?? 0), 0), ' matrículas']]) {
+  const item = element('span')
+  item.append(element('strong', integer.format(value)), document.createTextNode(label))
+  stats.append(item)
+}
+
+search.addEventListener('input', renderDirectory)
+network.addEventListener('change', renderDirectory)
+layer.addEventListener('change', () => { updateMarkers(); renderLegend() })
+byId('browse').onclick = () => toggleDirectory(directory.hidden)
+byId('close-directory').onclick = () => { toggleDirectory(false); byId('browse').focus() }
+byId('close-school').onclick = () => {
+  schoolPanel.hidden = true
+  const marker = markers.get(selected)
+  if (marker?.tabIndex === 0) marker.focus()
+  else byId('browse').focus()
+}
+byId('sources-button').onclick = () => byId('sources').showModal()
+byId('zoom-in').onclick = () => setZoom(1.35)
+byId('zoom-out').onclick = () => setZoom(1 / 1.35)
+byId('reset').onclick = resetMap
+byId('region').onclick = resetRegion
+byId('close-group').onclick = () => {
+  groupPanel.hidden = true
+  if (lastCluster?.isConnected) lastCluster.focus()
+  else byId('browse').focus()
+}
+canvas.addEventListener('keydown', event => {
+  const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}
+  const direction = directions[event.key]
+  if (!direction) return
+  event.preventDefault()
+  camera.x += direction[0] * 45 / camera.scale
+  camera.y += direction[1] * 45 / camera.scale
+  requestDraw()
+})
+canvas.addEventListener('wheel', event => {
+  event.preventDefault()
+  setZoom(Math.exp(-event.deltaY * .0015), event.offsetX, event.offsetY)
+}, {passive: false})
+canvas.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return
+  canvas.setPointerCapture(event.pointerId)
+  pointer = {id: event.pointerId, x: event.clientX, y: event.clientY}
+  canvas.classList.add('dragging')
+})
+canvas.addEventListener('pointermove', event => {
+  if (pointer?.id !== event.pointerId) return
+  camera.x -= (event.clientX - pointer.x) / camera.scale
+  camera.y -= (event.clientY - pointer.y) / camera.scale
+  pointer.x = event.clientX
+  pointer.y = event.clientY
+  requestDraw()
+})
+canvas.addEventListener('lostpointercapture', () => { pointer = null; canvas.classList.remove('dragging') })
+mini.addEventListener('click', event => {
+  const {width, height} = mini.getBoundingClientRect()
+  const scale = Math.min((width - 8) / (regionRight - regionLeft), (height - 8) / (regionBottom - regionTop))
+  camera.x = (event.offsetX - width / 2) / scale + regionCenter[0]
+  camera.y = (event.offsetY - height / 2) / scale + regionCenter[1]
+  requestDraw()
+})
+document.addEventListener('keydown', event => {
+  if (byId('sources').open) return
+  if (event.key === 'Escape' && !directory.hidden) byId('close-directory').click()
+  else if (event.key === 'Escape' && !groupPanel.hidden) byId('close-group').click()
+  else if (event.key === 'Escape' && !schoolPanel.hidden) byId('close-school').click()
+  else if (event.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)) {
+    event.preventDefault()
+    toggleDirectory(true)
+  }
+})
+new ResizeObserver(() => {
+  const {width, height} = stage.getBoundingClientRect()
+  if (width <= 0 || height <= 0) return
+  const zoom = camera ? camera.scale / initialScale() : 1
+  dimensions = {width, height}
+  fitCanvas(canvas, width, height)
+  const overview = mini.getBoundingClientRect()
+  if (overview.width) fitCanvas(mini, overview.width, overview.height)
+  if (!camera) resetMap()
+  else { camera.scale = initialScale() * zoom; requestDraw() }
+}).observe(stage)
+renderDirectory()
+renderLegend()
+</script>
+</body>
+</html>
