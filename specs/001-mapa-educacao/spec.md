@@ -49,3 +49,10 @@
 - A malha viária usa OSM. Estradas principais aparecem na visão regional e ruas locais de Salinas entram ao aproximar 1,7 vezes a escala municipal. O mapa incorpora 787 trechos após recorte e simplificação.
 - Sete localidades vêm da camada Localidades do Brasil 2022 do IBGE e de pontos nomeados no OpenStreetMap. Os rótulos cedem espaço quando se sobrepõem.
 - Biblioteca, internet e quadra declaradas como presentes no Censo entram nas bandeiras com espaço disponível a partir de três vezes a escala municipal. A legenda explica os símbolos e as fichas retêm todos os dados.
+
+## Experimento visual Papercraft
+
+- O mapa apresenta água fosca em azul-petróleo suave, relevo de papel na silhueta municipal e marcadores com bordas recortadas. Limites, vias, topônimos e marcadores continuam legíveis.
+- Os painéis abrem com uma rotação curta pela borda direita. Com movimento reduzido, abrem imediatamente.
+- A versão mantém os mesmos dados embutidos das 29 escolas e funciona a partir do HTML local, sem dependência de rede.
+- Busca, ficha, seleção de camada, zoom e vista regional funcionam em tela de computador e de celular. O mapa continua aceitando teclado e arraste.

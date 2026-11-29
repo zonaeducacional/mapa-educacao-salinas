@@ -73,6 +73,67 @@ footer{display:flex;gap:8px 18px;align-items:center;padding:8px 18px;border-top:
 dialog{background:#172e37;color:var(--ink);border:1px solid #aa986d;border-radius:8px;max-width:min(92vw,580px);padding:20px}
 dialog::backdrop{background:#0a161bc5}
 @media(max-width:690px){header{padding:8px 10px;gap:6px}.emblem{display:none}.stats{display:none}.header-actions{gap:4px}.header-actions button{padding:6px}.subtitle{letter-spacing:0}.map-drawer{right:8px;top:42px;width:min(355px,calc(100% - 16px));max-height:calc(100% - 100px)}#overview{display:none}footer{padding:7px 9px;align-items:flex-start;flex-direction:column;gap:5px}.map-actions{right:8px;bottom:8px}}
+
+:root{
+  color-scheme:light;
+  --ink:#302e22;
+  --muted:#5e5241;
+  --gold:#83432c;
+  --line:#9d8467;
+  --panel:#eee1c6;
+  --paper:#eadbbd;
+  --fibres:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35 .72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23705c46' opacity='.12' filter='url(%23f)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+}
+body{background:var(--paper)}
+header,footer,.map-drawer,dialog{background:var(--fibres),var(--panel)}
+header{border-bottom:3px double #9d8467;box-shadow:0 3px 6px #47362138}
+footer{border-top:3px double #9d8467}
+h1{font-weight:700}
+.subtitle{letter-spacing:.12em}
+button,select,input{border-radius:2px;background:#f2e7cf}
+button:hover,button[aria-pressed=true]{background:#dfc79d}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline-color:#783a2a}
+.emblem{
+  background:#335f56;color:#f3deaf;font-size:22px;
+  box-shadow:inset 2px 2px #f1dcb386,inset -2px -2px #1c433b;
+}
+#stage{background:#a8c6c3}
+#stage::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--fibres);mix-blend-mode:multiply;
+}
+#terrain{z-index:-2}
+.marker,.marker.cluster{
+  border-color:#3f3527;border-radius:3px;touch-action:manipulation;
+  background-color:var(--marker,#315c57);
+  background-image:var(--fibres);
+  box-shadow:inset 1px 1px #fff2c78c,1px 2px #443729,3px 5px 5px #263b3766;
+}
+.marker.approximate{border-style:dashed;border-width:2px}
+.marker:hover,.marker[aria-pressed=true]{
+  background-color:#e0b76e;color:#301f15;border-color:#63452b;
+}
+.marker:hover .score{color:#35280d}
+.marker.cluster{border-radius:2px;background-color:#315c57}
+.marker.cluster:hover{background-color:#e0b76e}
+.map-actions,.map-note,#overview{
+  background:var(--fibres),var(--paper);color:var(--ink);
+  border:1px solid var(--line);border-radius:2px;
+  box-shadow:1px 2px #957656,3px 5px 9px #33463d4d;
+}
+.map-drawer,dialog{
+  border:1px solid #8d7151;border-top-color:#fcf0d5;border-left-color:#fcf0d5;
+  border-radius:2px;box-shadow:2px 3px #a88c67,7px 9px 19px #3c371a48;
+}
+.map-drawer{transform-origin:right center;animation:open-paper 360ms cubic-bezier(.2,.7,.25,1.08) both}
+.drawer-head{border-bottom:1px solid var(--line);padding-bottom:7px}
+dt,dd{border-bottom-color:#b5a389}
+dialog::backdrop{background:#302f265e}
+@keyframes open-paper{
+  from{transform:perspective(850px) rotateY(-33deg)}
+  to{transform:perspective(850px) rotateY(0)}
+}
+@media(prefers-reduced-motion:reduce){.map-drawer{animation:none}}
 </style>
 </head>
 <body>
@@ -292,13 +353,13 @@ function landAt(x, y) {
 function tileColor(x, y, variation, onLand) {
   if (!onLand) {
     const shore = [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([dx, dy]) => landAt(x + dx, y + dy))
-    return shore ? `hsl(187 36% ${32 + variation * 7}%)` : `hsl(207 43% ${20 + variation * 4}%)`
+    return shore ? `hsl(172 27% ${57 + variation * 5}%)` : `hsl(183 23% ${62 + variation * 4}%)`
   }
   const cover = noise(x / 15, y / 16)
-  if (!contains(x, y)) return `hsl(${65 + cover * 33} 18% ${34 + variation * 8}%)`
-  if (cover < .47) return `hsl(${73 + cover * 44} 28% ${31 + variation * 9}%)`
-  if (cover < .66) return `hsl(${59 + cover * 24} 32% ${42 + variation * 9}%)`
-  return `hsl(41 29% ${49 + variation * 11}%)`
+  if (!contains(x, y)) return `hsl(${65 + cover * 33} 24% ${66 + variation * 5}%)`
+  if (cover < .47) return `hsl(${73 + cover * 44} 29% ${55 + variation * 6}%)`
+  if (cover < .66) return `hsl(${59 + cover * 24} 30% ${64 + variation * 6}%)`
+  return `hsl(44 43% ${69 + variation * 8}%)`
 }
 
 const locations = new Map(schools.filter(school => data.locations[school.id]?.coordinate).map(school => {
@@ -384,7 +445,7 @@ function drawTile(x, y, color) {
   context.closePath()
   context.fillStyle = color
   context.fill()
-  context.strokeStyle = '#121b2134'
+  context.strokeStyle = '#463b2617'
   context.lineWidth = .8
   context.stroke()
 }
@@ -398,17 +459,17 @@ function drawMinimap() {
   ctx.clearRect(0, 0, width, height)
   for (const part of landParts) {
     pathOutline(ctx, projection, part.rings)
-    ctx.fillStyle = '#466453'
+    ctx.fillStyle = '#8b9b78'
     ctx.fill('evenodd')
   }
   pathOutline(ctx, projection)
-  ctx.fillStyle = '#84954f'
+  ctx.fillStyle = '#657d40'
   ctx.fill()
-  ctx.strokeStyle = '#ecd69b'
+  ctx.strokeStyle = '#fff0ca'
   ctx.stroke()
   const [x, y] = projection(...unproject(0, 0))
   const [east, south] = projection(...unproject(dimensions.width, dimensions.height))
-  ctx.strokeStyle = '#efe8d0b0'
+  ctx.strokeStyle = '#783e29'
   ctx.strokeRect(x, y, east - x, south - y)
 }
 
@@ -425,10 +486,10 @@ function drawRoads(left, top, right, bottom, zoom) {
     }
     context.lineCap = 'round'
     context.lineJoin = 'round'
-    context.strokeStyle = priority === 0 ? '#273129' : '#485048'
+    context.strokeStyle = priority === 0 ? '#9a7651' : '#ad9069'
     context.lineWidth = priority === 0 ? 3 : 2
     context.stroke()
-    context.strokeStyle = priority === 0 ? '#dfbc79' : '#d0c4a3'
+    context.strokeStyle = priority === 0 ? '#f5e1b9' : '#ecdfbd'
     context.lineWidth = priority === 0 ? 1.45 : .8
     context.stroke()
   }
@@ -440,8 +501,8 @@ function drawPlaces(width, height, zoom) {
   context.font = `italic ${zoom >= 2 ? 14 : 12}px Georgia, serif`
   context.textAlign = 'center'
   context.lineWidth = 3
-  context.strokeStyle = '#162527'
-  context.fillStyle = '#fff3cc'
+  context.strokeStyle = '#f0e4c4'
+  context.fillStyle = '#313c29'
   for (const [name, point] of places) {
     const [x, y] = project(...point)
     if (x < 0 || y < 0 || x > width || y > height) continue
@@ -456,7 +517,7 @@ function drawPlaces(width, height, zoom) {
 function drawMap() {
   pending = 0
   const {width, height} = dimensions
-  context.fillStyle = '#111f29'
+  context.fillStyle = '#a8c6c3'
   context.fillRect(0, 0, width, height)
   const [coverLeft, coverTop] = project(...coverageNW)
   const [coverRight, coverBottom] = project(...coverageSE)
@@ -485,7 +546,7 @@ function drawMap() {
         context.beginPath()
         context.moveTo(px - wave, py + wave / 3)
         context.quadraticCurveTo(px, py - wave / 2, px + wave, py + wave / 3)
-        context.strokeStyle = '#b3d3d52a'
+        context.strokeStyle = '#eff2d794'
         context.lineWidth = 1
         context.stroke()
       }
@@ -493,25 +554,35 @@ function drawMap() {
   }
   if (regionalView) {
     pathOutline(context, project, regionRings)
-    context.strokeStyle = '#d3c09662'
+    context.strokeStyle = '#544d377d'
     context.lineWidth = 1
     context.stroke()
   }
   pathOutline(context, project)
-  context.strokeStyle = '#f6d984'
-  context.lineWidth = 1.5
+  // The municipal cutout casts a short, coloured shadow onto the bay.
+  context.save()
+  context.shadowColor = '#36504c8a'
+  context.shadowOffsetX = 2
+  context.shadowOffsetY = 4
+  context.shadowBlur = 5
+  context.strokeStyle = '#5b6043'
+  context.lineWidth = 3
+  context.stroke()
+  context.restore()
+  context.strokeStyle = '#f3e5b7'
+  context.lineWidth = 1.3
   context.stroke()
   const shade = context.createRadialGradient(width * .5, height * .48, height * .28, width * .5, height * .48, Math.max(width, height) * .67)
-  shade.addColorStop(0, '#0b151b00')
-  shade.addColorStop(1, '#0b151b9c')
+  shade.addColorStop(0, '#8a582500')
+  shade.addColorStop(1, '#8a58252e')
   context.fillStyle = shade
   context.fillRect(0, 0, width, height)
   if (regionalView && camera.scale <= initialScale() * 1.4) {
     context.font = `italic ${width > 620 ? 15 : 11}px Georgia, serif`
     context.textAlign = 'center'
-    context.strokeStyle = '#0e252f'
+    context.strokeStyle = '#d1dfcd'
     context.lineWidth = 3
-    context.fillStyle = '#f0e6c4'
+    context.fillStyle = '#263f3a'
     for (const [label, coordinate] of mapLabels) {
       const [x, y] = project(...geographicPoint(coordinate))
       context.strokeText(label, x, y)
@@ -739,7 +810,11 @@ for (const school of schools) {
   }
   marker.append(score, label, resources)
   marker.onclick = () => selectSchool(school)
-  marker.onpointerenter = () => { hoveredSchool = school.id; requestDraw() }
+  marker.onpointerenter = event => {
+    if (event.pointerType === 'touch') return
+    hoveredSchool = school.id
+    requestDraw()
+  }
   marker.onpointerleave = () => { if (hoveredSchool === school.id) hoveredSchool = null; requestDraw() }
   marker.onfocus = requestDraw
   marker.onblur = requestDraw
